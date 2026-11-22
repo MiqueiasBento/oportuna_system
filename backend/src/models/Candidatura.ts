@@ -1,0 +1,12 @@
+import mongoose from 'mongoose';
+
+const schema = new mongoose.Schema({
+  oportunidadeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Oportunidade', required: true },
+  estudanteId: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
+  mensagem: { type: String, trim: true },
+  curriculoUrl: { type: String, trim: true },
+  status: { type: String, enum: ['RECEBIDA', 'EM_ANALISE', 'APROVADA', 'RECUSADA', 'CANCELADA'], default: 'RECEBIDA' },
+}, { timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' } });
+
+schema.index({ oportunidadeId: 1, estudanteId: 1 }, { unique: true });
+export const Candidatura = mongoose.model('Candidatura', schema);
