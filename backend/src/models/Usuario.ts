@@ -1,5 +1,21 @@
 import mongoose from 'mongoose';
 
+export interface IUsuario {
+  nome: string;
+  email: string;
+  senhaHash: string;
+  papel: 'ESTUDANTE' | 'PUBLICADOR';
+  curso?: string;
+  departamento?: string;
+  assinatura?: {
+    modalidade: 'REMUNERADA' | 'VOLUNTARIA' | 'AMBAS';
+    avisoSistema: boolean;
+    avisoEmail: boolean;
+    areaIds: mongoose.Types.ObjectId[];
+    programaIds: mongoose.Types.ObjectId[];
+  };
+}
+
 const assinaturaSchema = new mongoose.Schema({
   modalidade: { type: String, enum: ['REMUNERADA', 'VOLUNTARIA', 'AMBAS'], default: 'AMBAS' },
   avisoSistema: { type: Boolean, default: true },
@@ -8,7 +24,7 @@ const assinaturaSchema = new mongoose.Schema({
   programaIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Programa' }],
 }, { _id: false });
 
-const schema = new mongoose.Schema({
+const schema = new mongoose.Schema<IUsuario>({
   nome: { type: String, required: true, trim: true },
   email: { type: String, required: true, lowercase: true, trim: true, unique: true },
   senhaHash: { type: String, required: true, select: false },
