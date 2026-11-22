@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import type { ErrorRequestHandler } from 'express';
 import { AppError } from './middlewares/AppError.js';
 import { authRouter } from './modules/auth/routes.js';
-import { oportunidadesRouter } from './modules/oportunidades/routes.js';
+import { oportunidadesRouter, catalogoRouter, minhasOportunidadesRouter } from './modules/oportunidades/routes.js';
 import { candidaturasRouter } from './modules/candidaturas/routes.js';
 import { assinaturasRouter } from './modules/assinaturas/routes.js';
 import { notificacoesRouter } from './modules/notificacoes/routes.js';
@@ -27,7 +27,9 @@ export function createApp() {
   });
 
   app.use('/auth', authRouter);
+  app.use('/', catalogoRouter);
   app.use('/oportunidades', oportunidadesRouter);
+  app.use('/minhas-oportunidades', minhasOportunidadesRouter);
   app.use('/candidaturas', candidaturasRouter);
   app.use('/assinatura', assinaturasRouter);
   app.use('/notificacoes', notificacoesRouter);

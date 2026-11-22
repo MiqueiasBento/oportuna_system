@@ -1,6 +1,33 @@
 import mongoose from 'mongoose';
 
-const schema = new mongoose.Schema({
+export interface IOportunidade {
+  titulo: string;
+  descricao: string;
+  requisitos?: string;
+  cargaHorariaSemanal: number;
+  programa: { id: mongoose.Types.ObjectId; nome: string; categoria: 'PESQUISA' | 'EXTENSAO' | 'ENSINO' | 'OUTRO' };
+  edicao: number;
+  modalidade: 'REMUNERADA' | 'VOLUNTARIA';
+  valorBolsa?: number;
+  vagasTotal: number;
+  vagasPreenchidas: number;
+  prazo: Date;
+  contatoEmail: string;
+  editalUrl?: string;
+  orientador: { nome: string; departamento: string };
+  areaIds: mongoose.Types.ObjectId[];
+  status: 'ABERTA' | 'ENCERRADA';
+  publicadorId: mongoose.Types.ObjectId;
+  criadoEm: Date;
+  atualizadoEm: Date;
+}
+
+interface MetodosOportunidade {
+  aceitaCandidaturas(): boolean;
+}
+type ModeloOportunidade = mongoose.Model<IOportunidade, {}, MetodosOportunidade>;
+
+const schema = new mongoose.Schema<IOportunidade, ModeloOportunidade, MetodosOportunidade>({
   titulo: { type: String, required: true, trim: true },
   descricao: { type: String, required: true, trim: true },
   requisitos: { type: String, trim: true },
@@ -12,8 +39,8 @@ const schema = new mongoose.Schema({
   },
   edicao: { type: Number, required: true, min: 2000 },
   modalidade: { type: String, enum: ['REMUNERADA', 'VOLUNTARIA'], required: true },
-  valorBolsa: { type: Number, min: 0.01, required(this: { modalidade: string }) { return this.modalidade === 'REMUNERADA'; }, validate: { validator(this: { modalidade: string }, valor: number | null) { return this.modalidade !== 'VOLUNTARIA' || valor == null; }, message: 'Oportunidade voluntária não pode ter valor de bolsa' } },
-  vagasTotal: { type: Number, required: true, min: 1, validate: { validator(this: { vagasPreenchidas: number }, valor: number) { return Number.isInteger(valor) && valor >= this.vagasPreenchidas; }, message: 'Vagas totais devem ser inteiras e não menores que as preenchidas' } },
+  valorBolsa: { type: Number, min: 0.01, required(this: any) { return this.modalidade === 'REMUNERADA'; }, validate: { validator(this: any, valor: number | null) { return this.modalidade !== 'VOLUNTARIA' || valor == null; }, message: 'Oportunidade voluntária não pode ter valor de bolsa' } },
+  vagasTotal: { type: Number, required: true, min: 1, validate: { validator(this: any, valor: number) { return Number.isInteger(valor) && valor >= this.vagasPreenchidas; }, message: 'Vagas totais devem ser inteiras e não menores que as preenchidas' } },
   vagasPreenchidas: { type: Number, default: 0, min: 0 },
   prazo: { type: Date, required: true },
   contatoEmail: { type: String, required: true, trim: true, lowercase: true },
@@ -27,11 +54,11 @@ const schema = new mongoose.Schema({
   publicadorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
 }, { timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' } });
 
-schema.methods.aceitaCandidaturas = function () {
+schema.methods.aceitaCandidaturas = function (this: IOportunidade) {
   return this.status === 'ABERTA' && this.prazo >= new Date() && this.vagasPreenchidas < this.vagasTotal;
 };
 schema.index({ status: 1, prazo: 1 });
 schema.index({ edicao: 1, 'programa.id': 1 });
 schema.index({ titulo: 'text', descricao: 'text' });
 
-export const Oportunidade = mongoose.model('Oportunidade', schema);
+export const Oportunidade = mongoose.model<IOportunidade, ModeloOportunidade>('Oportunidade', schema);
