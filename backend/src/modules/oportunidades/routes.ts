@@ -147,7 +147,7 @@ oportunidadesRouter.put('/:id', autenticar, exigirPapel('PUBLICADOR'), async (re
       vagasPreenchidas: { $lte: dados.vagasTotal } },
     { $set: atualizacao, $unset: { ...(atualizacao.valorBolsa == null ? { valorBolsa: 1 } : {}),
       ...(atualizacao.editalUrl == null ? { editalUrl: 1 } : {}) } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!atualizada) throw new AppError(409, 'Oportunidade mudou durante a edição');
   res.json(atualizada);
@@ -157,7 +157,7 @@ oportunidadesRouter.patch('/:id/encerrar', autenticar, exigirPapel('PUBLICADOR')
   const oportunidade = await oportunidadeDoDono(req.params.id as string, req.usuario!.id);
   if (oportunidade.status === 'ENCERRADA') throw new AppError(409, 'Oportunidade já encerrada');
   const encerrada = await Oportunidade.findOneAndUpdate(
-    { _id: oportunidade._id, status: 'ABERTA' }, { $set: { status: 'ENCERRADA' } }, { new: true },
+    { _id: oportunidade._id, status: 'ABERTA' }, { $set: { status: 'ENCERRADA' } }, { returnDocument: 'after' },
   );
   if (!encerrada) throw new AppError(409, 'Oportunidade já encerrada');
   res.json(encerrada);

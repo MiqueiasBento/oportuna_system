@@ -26,7 +26,8 @@ const assinaturaSchema = new mongoose.Schema({
 
 const schema = new mongoose.Schema<IUsuario>({
   nome: { type: String, required: true, trim: true },
-  email: { type: String, required: true, lowercase: true, trim: true, unique: true },
+  email: { type: String, required: true, lowercase: true, trim: true, unique: true,
+    match: [/^[^\s@]+@(alu\.)?ufc\.br$/, 'Use um e-mail institucional'] },
   senhaHash: { type: String, required: true, select: false },
   papel: { type: String, enum: ['ESTUDANTE', 'PUBLICADOR'], required: true },
   curso: { type: String, trim: true, required(this: { papel: string }) { return this.papel === 'ESTUDANTE'; } },

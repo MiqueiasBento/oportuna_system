@@ -41,10 +41,14 @@ const schema = new mongoose.Schema<IOportunidade, ModeloOportunidade, MetodosOpo
   modalidade: { type: String, enum: ['REMUNERADA', 'VOLUNTARIA'], required: true },
   valorBolsa: { type: Number, min: 0.01, required(this: any) { return this.modalidade === 'REMUNERADA'; }, validate: { validator(this: any, valor: number | null) { return this.modalidade !== 'VOLUNTARIA' || valor == null; }, message: 'Oportunidade voluntária não pode ter valor de bolsa' } },
   vagasTotal: { type: Number, required: true, min: 1, validate: { validator(this: any, valor: number) { return Number.isInteger(valor) && valor >= this.vagasPreenchidas; }, message: 'Vagas totais devem ser inteiras e não menores que as preenchidas' } },
-  vagasPreenchidas: { type: Number, default: 0, min: 0 },
+  vagasPreenchidas: { type: Number, default: 0, min: 0, validate: Number.isInteger },
   prazo: { type: Date, required: true },
-  contatoEmail: { type: String, required: true, trim: true, lowercase: true },
-  editalUrl: { type: String, trim: true },
+  contatoEmail: { type: String, required: true, trim: true, lowercase: true,
+    match: [/^[^\s@]+@ufc\.br$/, 'Use um e-mail institucional @ufc.br'] },
+  editalUrl: { type: String, trim: true, validate: { validator(valor: string) {
+    if (!valor) return true;
+    try { return ['http:', 'https:'].includes(new URL(valor).protocol); } catch { return false; }
+  }, message: 'URL de edital inválida' } },
   orientador: {
     nome: { type: String, required: true, trim: true },
     departamento: { type: String, required: true, trim: true },
