@@ -1,35 +1,18 @@
 import { Router } from 'express';
-import { z } from 'zod';
-import { AppError } from '../../middlewares/AppError.js';
 import { autenticar } from '../../middlewares/autenticacao.js';
-import { Notificacao } from '../../models/Notificacao.js';
-import { idValido, validar } from '../../utils/validacao.js';
+import { listarNotificacoes, marcarLida, marcarTodasLidas } from './service.js';
 
 export const notificacoesRouter = Router();
-
 notificacoesRouter.use(autenticar);
 
 notificacoesRouter.get('/', async (req, res) => {
-  const { lida } = validar(z.object({ lida: z.enum(['true', 'false']).optional() }).strict(), req.query);
-  const usuarioId = req.usuario!.id;
-  const [notificacoes, naoLidas] = await Promise.all([
-    Notificacao.find({ usuarioId, ...(lida ? { lida: lida === 'true' } : {}) }).sort({ criadoEm: -1 }).limit(50),
-    Notificacao.countDocuments({ usuarioId, lida: false }),
-  ]);
-  res.json({ notificacoes, naoLidas });
+  res.json(await listarNotificacoes(req.usuario!.id, req.query));
 });
 
 notificacoesRouter.patch('/lidas', async (req, res) => {
-  const resultado = await Notificacao.updateMany({ usuarioId: req.usuario!.id, lida: false }, { $set: { lida: true } });
-  res.json({ atualizadas: resultado.modifiedCount });
+  res.json(await marcarTodasLidas(req.usuario!.id));
 });
 
 notificacoesRouter.patch('/:id/lida', async (req, res) => {
-  const notificacao = await Notificacao.findOneAndUpdate(
-    { _id: idValido(req.params.id), usuarioId: req.usuario!.id },
-    { $set: { lida: true } },
-    { returnDocument: 'after' },
-  );
-  if (!notificacao) throw new AppError(404, 'Notificação não encontrada');
-  res.json(notificacao);
+  res.json(await marcarLida(req.usuario!.id, req.params.id));
 });
