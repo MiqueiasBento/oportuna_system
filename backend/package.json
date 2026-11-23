@@ -12,7 +12,8 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "test": "node --import tsx --test test/*.test.ts",
-    "seed": "tsx src/seed.ts"
+    "seed": "tsx src/seed.ts",
+    "seed:demo": "tsx src/seed-demo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
