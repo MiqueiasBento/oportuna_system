@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
+import { iniciarRotinas } from './jobs/prazos.js';
 
 const porta = Number(process.env.PORT ?? 3000);
 const uri = process.env.MONGODB_URI;
@@ -21,9 +22,11 @@ try {
 const servidor = createApp().listen(porta, () => {
   console.log(`API em http://localhost:${porta}`);
 });
+const pararRotinas = iniciarRotinas();
 
 async function encerrar() {
   console.log('Encerrando...');
+  pararRotinas();
   servidor.close();
   await mongoose.disconnect();
   process.exit(0);

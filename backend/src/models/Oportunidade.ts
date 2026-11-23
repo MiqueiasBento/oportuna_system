@@ -18,6 +18,7 @@ export interface IOportunidade {
   areaIds: mongoose.Types.ObjectId[];
   status: 'ABERTA' | 'ENCERRADA';
   publicadorId: mongoose.Types.ObjectId;
+  avisoPrazoEnviado?: boolean;
   criadoEm: Date;
   atualizadoEm: Date;
 }
@@ -56,6 +57,8 @@ const schema = new mongoose.Schema<IOportunidade, ModeloOportunidade, MetodosOpo
   areaIds: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Area' }], validate: { validator: (areas: unknown[]) => areas.length > 0, message: 'Informe ao menos uma área' } },
   status: { type: String, enum: ['ABERTA', 'ENCERRADA'], default: 'ABERTA' },
   publicadorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
+  // Controle interno da rotina de prazo próximo; não é exposto na API.
+  avisoPrazoEnviado: { type: Boolean, default: false, select: false },
 }, { timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' } });
 
 schema.methods.aceitaCandidaturas = function (this: IOportunidade) {
