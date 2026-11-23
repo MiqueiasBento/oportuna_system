@@ -7,6 +7,7 @@ import type { HydratedDocument } from 'mongoose';
 import type { IUsuario } from '../../models/Usuario.js';
 import { AppError } from '../../middlewares/AppError.js';
 import { autenticar } from '../../middlewares/autenticacao.js';
+import { validar } from '../../utils/validacao.js';
 
 export const authRouter = Router();
 
@@ -18,16 +19,6 @@ const cadastroSchema = z.object({
   departamento: z.string().trim().min(1).optional(),
 }).strict();
 const loginSchema = z.object({ email: z.email(), senha: z.string().min(1) }).strict();
-
-function validar<T>(schema: z.ZodType<T>, entrada: unknown): T {
-  const resultado = schema.safeParse(entrada);
-  if (!resultado.success) {
-    throw new AppError(400, 'Dados inválidos', resultado.error.issues.map((item) => ({
-      campo: item.path.join('.'), mensagem: item.message,
-    })));
-  }
-  return resultado.data;
-}
 
 function papelDoEmail(email: string): 'ESTUDANTE' | 'PUBLICADOR' {
   if (email.endsWith('@alu.ufc.br')) return 'ESTUDANTE';

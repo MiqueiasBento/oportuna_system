@@ -9,12 +9,11 @@ import { Programa } from '../../models/Programa.js';
 import { Usuario } from '../../models/Usuario.js';
 import { notificarNovaOportunidade } from '../../services/notificacoes.js';
 import { fimDoDiaEmFortaleza } from '../../utils/datas.js';
+import { idSchema as id, idValido, validar } from '../../utils/validacao.js';
 
 export const oportunidadesRouter = Router();
 export const catalogoRouter = Router();
 export const minhasOportunidadesRouter = Router();
-
-const id = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Identificador inválido');
 const entradaSchema = z.object({
   titulo: z.string().trim().min(1),
   descricao: z.string().trim().min(1),
@@ -32,18 +31,6 @@ const entradaSchema = z.object({
   areaIds: z.array(id).min(1),
 }).strict();
 type Entrada = z.infer<typeof entradaSchema>;
-
-function validar<T>(schema: z.ZodType<T>, entrada: unknown): T {
-  const resultado = schema.safeParse(entrada);
-  if (!resultado.success) throw new AppError(400, 'Dados inválidos', resultado.error.issues.map((item) => ({
-    campo: item.path.join('.'), mensagem: item.message,
-  })));
-  return resultado.data;
-}
-
-function idValido(valor: string): string {
-  return validar(id, valor);
-}
 
 async function preparar(dados: Entrada) {
   const programa = await Programa.findById(dados.programaId);
