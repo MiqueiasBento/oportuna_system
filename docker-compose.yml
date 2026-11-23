@@ -1,7 +1,7 @@
 services:
   mongo:
     image: mongo:7
-    restart: unless-stopped
+    restart: on-failure
     ports:
       - "27017:27017"
     volumes:
@@ -14,18 +14,16 @@ services:
 
   api:
     build: ./backend
-    restart: unless-stopped
+    restart: on-failure
     env_file:
       - .env
     environment:
-      # Dentro do Docker, o banco é acessado pelo nome do serviço
       MONGODB_URI: mongodb://mongo:27017/oportuna
     ports:
       - "3000:3000"
     depends_on:
       mongo:
         condition: service_healthy
-    # Recarrega a API ao salvar arquivos (desenvolvimento)
     command: npm run dev
     volumes:
       - ./backend/src:/app/src
