@@ -1,6 +1,18 @@
 import mongoose from 'mongoose';
 
-const schema = new mongoose.Schema({
+export type StatusCandidatura = 'RECEBIDA' | 'EM_ANALISE' | 'APROVADA' | 'RECUSADA' | 'CANCELADA';
+
+export interface ICandidatura {
+  oportunidadeId: mongoose.Types.ObjectId;
+  estudanteId: mongoose.Types.ObjectId;
+  mensagem?: string;
+  curriculoUrl?: string;
+  status: StatusCandidatura;
+  criadoEm: Date;
+  atualizadoEm: Date;
+}
+
+const schema = new mongoose.Schema<ICandidatura>({
   oportunidadeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Oportunidade', required: true },
   estudanteId: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
   mensagem: { type: String, trim: true },
@@ -12,4 +24,4 @@ const schema = new mongoose.Schema({
 }, { timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' } });
 
 schema.index({ oportunidadeId: 1, estudanteId: 1 }, { unique: true });
-export const Candidatura = mongoose.model('Candidatura', schema);
+export const Candidatura = mongoose.model<ICandidatura>('Candidatura', schema);
