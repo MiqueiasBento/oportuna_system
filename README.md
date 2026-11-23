@@ -50,6 +50,8 @@ docker compose up --build
 cd backend
 cp ../.env.example .env      # aponte MONGODB_URI para o seu banco
 npm install
+npm run seed               # programas e áreas
+npm run seed:demo          # opcional: usuários, vagas e candidaturas fictícios (senha senha1234)
 npm run dev
 ```
 
@@ -86,6 +88,7 @@ backend/src/
 - [Definições do projeto e regras de negócio](docs/definicoes.md)
 - [Modelo de dados (MongoDB)](docs/modelo-dados.md)
 - [Identidade visual](docs/identidade-visual.md)
+- [Contratos do backend — Dev 2 (assinatura, candidaturas, notificações e rotinas)](docs/contratos-dev-2.md) e [coleção Postman](docs/colecao-dev-2.postman_collection.json)
 
 ## Convenções de trabalho
 
