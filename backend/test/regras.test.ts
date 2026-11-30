@@ -105,6 +105,10 @@ test('regras de cadastro, autorização e oportunidades', { timeout: 30000 }, as
       areaIds: [area._id], publicadorId: cadastroPublicador.dados.usuario.id,
     });
     assert.equal((await requisitar('/oportunidades')).dados.length, 0);
+
+    // Encerradas e vencidas só aparecem com incluirEncerradas=true.
+    assert.equal((await requisitar('/oportunidades?incluirEncerradas=true')).dados.length, 2);
+    assert.equal((await requisitar('/oportunidades?incluirEncerradas=sim')).status, 400);
   } finally {
     servidor.closeAllConnections();
     servidor.close();

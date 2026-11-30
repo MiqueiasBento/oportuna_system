@@ -35,6 +35,7 @@ const filtrosSchema = z.object({
   edicao: z.coerce.number().int().min(2000).optional(),
   q: z.string().trim().min(1).optional(),
   ordem: z.enum(['recentes', 'prazo']).optional(),
+  incluirEncerradas: z.enum(['true', 'false']).optional(),
 }).strict();
 
 function anoAtual() {
@@ -94,9 +95,10 @@ export function listarMinhasOportunidades(usuarioId: string) {
 
 export function listarOportunidades(entrada: unknown) {
   const filtros = validar(filtrosSchema, entrada);
-  const consulta: Record<string, unknown> = {
-    status: 'ABERTA', prazo: { $gte: new Date() }, edicao: filtros.edicao ?? anoAtual(),
-  };
+  // RN-15 e RN-23: o padrão é só abertas e no prazo; `incluirEncerradas=true` dá acesso a edições anteriores.
+  const consulta: Record<string, unknown> = filtros.incluirEncerradas === 'true'
+    ? { edicao: filtros.edicao ?? anoAtual() }
+    : { status: 'ABERTA', prazo: { $gte: new Date() }, edicao: filtros.edicao ?? anoAtual() };
   if (filtros.categoria) consulta['programa.categoria'] = filtros.categoria;
   if (filtros.programa) consulta['programa.id'] = filtros.programa;
   if (filtros.modalidade) consulta.modalidade = filtros.modalidade;

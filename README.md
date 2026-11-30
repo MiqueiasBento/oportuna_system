@@ -24,7 +24,7 @@ oportuna/
 ├── frontend/                # Aplicação React
 ├── docs/                    # Definições, modelo de dados e identidade visual
 ├── .github/workflows/       # Integração contínua
-├── docker-compose.yml       # API + MongoDB para desenvolvimento
+├── docker-compose.yml       # Front-end, API e MongoDB para desenvolvimento
 ├── .env.example             # Modelo das variáveis de ambiente
 └── README.md
 ```
@@ -38,9 +38,12 @@ cp .env.example .env         # ajuste os valores se necessário
 docker compose up --build
 ```
 
+- Aplicação web: http://localhost:5173
 - API: http://localhost:3000
 - Verificação de saúde: http://localhost:3000/health
 - MongoDB: `localhost:27017`
+
+Para ter dados de exemplo, rode o seed de demonstração dentro do contêiner da API: `docker compose exec api npm run seed:demo`. Os usuários de teste e a senha estão no comentário do topo de [backend/src/seed-demo.ts](backend/src/seed-demo.ts).
 
 ### Sem Docker
 
@@ -55,11 +58,21 @@ npm run seed:demo          # opcional: usuários, vagas e candidaturas fictício
 npm run dev
 ```
 
+Em outro terminal, o front-end:
+
+```bash
+cd frontend
+npm install
+npm run dev                # http://localhost:5173
+```
+
+O front-end usa a API em `http://localhost:3000`. Para outro endereço, copie `frontend/.env.example` para `frontend/.env` e ajuste `VITE_API_URL`.
+
 ### Testes
 
 ```bash
-cd backend
-npm test
+(cd backend && npm test)
+(cd frontend && npm test)
 ```
 
 ## Estrutura sugerida do backend

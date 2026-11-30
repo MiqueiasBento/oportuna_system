@@ -28,5 +28,17 @@ services:
     volumes:
       - ./backend/src:/app/src
 
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Endereço da API visto pelo navegador, não pelo contêiner
+        VITE_API_URL: http://localhost:3000
+    restart: on-failure
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
 volumes:
   mongo-data:
