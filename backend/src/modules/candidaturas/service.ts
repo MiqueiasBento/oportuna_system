@@ -5,7 +5,13 @@ import { Oportunidade } from '../../models/Oportunidade.js';
 import { notificar } from '../../services/notificacoes.js';
 import { idSchema, idValido, validar } from '../../utils/validacao.js';
 
-const PENDENTES: StatusCandidatura[] = ['RECEBIDA', 'EM_ANALISE'];
+const ORIGENS_POR_STATUS: Record<StatusCandidatura, readonly StatusCandidatura[]> = {
+  RECEBIDA: [],
+  EM_ANALISE: ['RECEBIDA'],
+  APROVADA: ['RECEBIDA', 'EM_ANALISE'],
+  RECUSADA: ['RECEBIDA', 'EM_ANALISE'],
+  CANCELADA: ['RECEBIDA', 'EM_ANALISE'],
+};
 const ROTULOS: Record<string, string> = {
   EM_ANALISE: 'em análise',
   APROVADA: 'aprovada',
@@ -65,7 +71,7 @@ export async function cancelarCandidatura(id: unknown, estudanteId: string) {
     throw new AppError(403, 'Acesso não permitido');
   }
   const cancelada = await Candidatura.findOneAndUpdate(
-    { _id: candidatura._id, status: { $in: PENDENTES } },
+    { _id: candidatura._id, status: { $in: ORIGENS_POR_STATUS.CANCELADA } },
     { $set: { status: 'CANCELADA' } },
     { returnDocument: 'after' },
   );
@@ -84,7 +90,7 @@ export async function mudarStatus(id: unknown, publicadorId: string, entrada: un
     throw new AppError(403, 'Acesso não permitido');
   }
 
-  const origens: StatusCandidatura[] = status === 'EM_ANALISE' ? ['RECEBIDA'] : PENDENTES;
+  const origens = ORIGENS_POR_STATUS[status];
   const transicaoInvalida = () => new AppError(
     409, `Não é possível mudar a candidatura de ${candidatura.status} para ${status}`,
   );
