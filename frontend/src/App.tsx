@@ -6,6 +6,7 @@ import { ProvedorCatalogo } from './contextos/Catalogo';
 import { ProvedorNotificacoes } from './contextos/Notificacoes';
 import { Cadastro } from './paginas/Cadastro';
 import { Candidatos } from './paginas/Candidatos';
+import { ComoFunciona } from './paginas/ComoFunciona';
 import { DetalheOportunidade } from './paginas/DetalheOportunidade';
 import { Entrar } from './paginas/Entrar';
 import { Feed } from './paginas/Feed';
@@ -21,6 +22,7 @@ export const rotas = [
     element: <Layout />,
     children: [
       { index: true, element: <Feed /> },
+      { path: 'como-funciona', element: <ComoFunciona /> },
       { path: 'entrar', element: <Entrar /> },
       { path: 'cadastro', element: <Cadastro /> },
       {

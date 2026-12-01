@@ -74,6 +74,15 @@ afterEach(() => {
 });
 
 describe('telas', () => {
+  it('abre a página Como funciona pelo rodapé', async () => {
+    simularApi({ ...catalogo, 'GET /oportunidades': { corpo: [] } });
+    const roteador = abrir('/');
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Como funciona' }));
+    expect(roteador.state.location.pathname).toBe('/como-funciona');
+    expect(screen.getByRole('heading', { name: 'Para estudantes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Para professores e servidores' })).toBeInTheDocument();
+  });
+
   it('o feed lista as oportunidades com programa, modalidade e bolsa', async () => {
     simularApi({ ...catalogo, 'GET /oportunidades': { corpo: [oportunidade] } });
     abrir('/');

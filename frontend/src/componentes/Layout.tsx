@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useAutenticacao } from '../contextos/Autenticacao';
 import { useNotificacoes } from '../contextos/Notificacoes';
 import { Cabecalho } from './Cabecalho';
@@ -29,6 +29,7 @@ export function Layout() {
             <strong>oportuna</strong> · A oportunidade certa, na hora certa.
           </p>
           <p>O edital oficial é sempre a fonte de verdade. Confira as regras completas antes de se candidatar.</p>
+          <Link to="/como-funciona">Como funciona</Link>
         </div>
       </footer>
       <ScrollRestoration />

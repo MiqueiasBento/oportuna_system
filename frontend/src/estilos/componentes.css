@@ -399,6 +399,59 @@
 
 /* ---------- Botões ---------- */
 
+/* ---------- Como funciona ---------- */
+
+.como-funciona__introducao {
+  display: grid;
+  gap: 8px;
+}
+
+.como-funciona__introducao > p:last-child,
+.como-funciona__passo p {
+  color: var(--cor-texto-2);
+}
+
+.como-funciona section {
+  display: grid;
+  gap: 18px;
+}
+
+.como-funciona__passos {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.como-funciona__passo {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+}
+
+.como-funciona__passo h3 {
+  margin-bottom: 6px;
+}
+
+.como-funciona__numero {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cor-primaria-suave);
+  color: var(--cor-primaria-forte);
+  font-weight: 700;
+}
+
+@media (min-width: 720px) {
+  .como-funciona__passos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .botao {
   display: inline-flex;
   align-items: center;
