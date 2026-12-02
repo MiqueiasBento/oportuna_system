@@ -101,7 +101,7 @@ backend/src/
 - [Definições do projeto e regras de negócio](docs/definicoes.md)
 - [Modelo de dados (MongoDB)](docs/modelo-dados.md)
 - [Identidade visual](docs/identidade-visual.md)
-- [Contratos do backend — Dev 2 (assinatura, candidaturas, notificações e rotinas)](docs/contratos-dev-2.md) e [coleção Postman](docs/colecao-dev-2.postman_collection.json)
+- [Coleção Postman completa da API](docs/colecao_de_requisicoes.json)
 
 ## Convenções de trabalho
 

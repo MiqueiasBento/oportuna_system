@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Oportuna - Dev 2",
+    "name": "Oportuna — API completa",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Assinatura, candidaturas e notificações. Rode antes `npm run seed:demo` e, na coleção do Dev 1, crie uma oportunidade (ou copie um ID do feed para oportunidadeId)."
+    "description": "Fluxo sugerido: cadastre ou entre como publicador e estudante; consulte programas e áreas para preencher IDs; crie uma oportunidade; candidate-se como estudante; gerencie a candidatura como publicador; consulte assinatura e notificações. Os exemplos de cadastro e login usam as mesmas contas. Se já existirem, use Login. Para testar no banco local, use npm run seed; a coleção não exige seed:demo. Evite executar exemplos de escrita no ambiente publicado sem intenção."
   },
   "variable": [
     {
@@ -18,6 +18,14 @@
       "value": ""
     },
     {
+      "key": "programaId",
+      "value": ""
+    },
+    {
+      "key": "areaId",
+      "value": ""
+    },
+    {
       "key": "oportunidadeId",
       "value": ""
     },
@@ -30,18 +38,98 @@
       "value": ""
     },
     {
-      "key": "areaId",
+      "key": "edicaoAtual",
       "value": ""
     },
     {
-      "key": "programaId",
+      "key": "prazoFuturo",
       "value": ""
     }
   ],
   "item": [
     {
-      "name": "Sessões",
+      "name": "Sistema",
       "item": [
+        {
+          "name": "Saúde da API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Confere se a API responde e se o MongoDB está conectado."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "Cadastro de estudante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/cadastro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Lima\",\n  \"curso\": \"Ciência da Computação\",\n  \"email\": \"ana.lima@alu.ufc.br\",\n  \"senha\": \"senha1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('tokenEstudante', pm.response.json().token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastro de publicador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/cadastro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Bruno Costa\",\n  \"departamento\": \"Computação\",\n  \"email\": \"bruno.costa@ufc.br\",\n  \"senha\": \"senha1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('tokenPublicador', pm.response.json().token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
         {
           "name": "Login de estudante",
           "request": {
@@ -68,7 +156,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.collectionVariables.set('tokenEstudante', pm.response.json().token);"
+                  "if (pm.response.code === 200) pm.collectionVariables.set('tokenEstudante', pm.response.json().token);"
                 ],
                 "type": "text/javascript"
               }
@@ -88,7 +176,7 @@
             "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"helena.martins@ufc.br\",\n  \"senha\": \"senha1234\"\n}",
+              "raw": "{\n  \"email\": \"bruno.costa@ufc.br\",\n  \"senha\": \"senha1234\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -101,7 +189,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.collectionVariables.set('tokenPublicador', pm.response.json().token);"
+                  "if (pm.response.code === 200) pm.collectionVariables.set('tokenPublicador', pm.response.json().token);"
                 ],
                 "type": "text/javascript"
               }
@@ -109,23 +197,219 @@
           ]
         },
         {
-          "name": "Primeira oportunidade do feed",
+          "name": "Sessão atual",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/oportunidades?ordem=prazo"
+            "url": "{{baseUrl}}/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenEstudante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Exemplo com token de estudante. Para conferir o publicador, troque pelo tokenPublicador."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catálogos",
+      "item": [
+        {
+          "name": "Programas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/programas"
           },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.collectionVariables.set('oportunidadeId', pm.response.json()[0]._id);"
+                  "if (pm.response.code === 200) { const itens = pm.response.json(); if (itens.length) pm.collectionVariables.set('programaId', itens[0]._id); }"
                 ],
                 "type": "text/javascript"
               }
             }
           ]
+        },
+        {
+          "name": "Áreas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/areas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) { const itens = pm.response.json(); if (itens.length) pm.collectionVariables.set('areaId', itens[0]._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oportunidades",
+      "item": [
+        {
+          "name": "Feed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/oportunidades?edicao={{edicaoAtual}}&ordem=recentes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) { const itens = pm.response.json(); if (itens.length && !pm.collectionVariables.get('oportunidadeId')) pm.collectionVariables.set('oportunidadeId', itens[0]._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Feed filtrado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/oportunidades?categoria=PESQUISA&modalidade=REMUNERADA&programa={{programaId}}&area={{areaId}}&q=pesquisa&ordem=prazo",
+            "description": "Exemplo de filtros combinados; pode retornar vazio se nenhuma vaga atender a todos."
+          }
+        },
+        {
+          "name": "Detalhe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/oportunidades/{{oportunidadeId}}"
+          }
+        },
+        {
+          "name": "Criar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/oportunidades",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPublicador}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Bolsa de pesquisa\",\n  \"descricao\": \"Pesquisa aplicada em computação\",\n  \"requisitos\": \"Conhecimentos em programação\",\n  \"cargaHorariaSemanal\": 20,\n  \"programaId\": \"{{programaId}}\",\n  \"edicao\": {{edicaoAtual}},\n  \"modalidade\": \"REMUNERADA\",\n  \"valorBolsa\": 700,\n  \"vagasTotal\": 2,\n  \"prazo\": \"{{prazoFuturo}}\",\n  \"contatoEmail\": \"bruno.costa@ufc.br\",\n  \"editalUrl\": \"https://ufc.br/edital\",\n  \"areaIds\": [\n    \"{{areaId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('oportunidadeId', pm.response.json()._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/oportunidades/{{oportunidadeId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPublicador}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Bolsa de pesquisa\",\n  \"descricao\": \"Pesquisa aplicada em computação\",\n  \"requisitos\": \"Conhecimentos em programação\",\n  \"cargaHorariaSemanal\": 20,\n  \"programaId\": \"{{programaId}}\",\n  \"edicao\": {{edicaoAtual}},\n  \"modalidade\": \"REMUNERADA\",\n  \"valorBolsa\": 700,\n  \"vagasTotal\": 2,\n  \"prazo\": \"{{prazoFuturo}}\",\n  \"contatoEmail\": \"bruno.costa@ufc.br\",\n  \"editalUrl\": \"https://ufc.br/edital\",\n  \"areaIds\": [\n    \"{{areaId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Encerrar",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/oportunidades/{{oportunidadeId}}/encerrar",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPublicador}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Encerre apenas após testar candidatura e edição: oportunidades encerradas não recebem candidaturas."
+          }
+        },
+        {
+          "name": "Minhas oportunidades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/minhas-oportunidades",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPublicador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -223,7 +507,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.collectionVariables.set('candidaturaId', pm.response.json()._id);"
+                  "if (pm.response.code === 201) pm.collectionVariables.set('candidaturaId', pm.response.json()._id);"
                 ],
                 "type": "text/javascript"
               }
@@ -327,7 +611,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Execute uma única decisão por candidatura. Para testar outra decisão, crie outra candidatura com outro estudante."
           }
         },
         {
@@ -359,7 +644,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Execute uma única decisão por candidatura. Para testar outra decisão, crie outra candidatura com outro estudante."
           }
         },
         {
@@ -377,7 +663,8 @@
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Execute uma única decisão por candidatura. Para testar outra decisão, crie outra candidatura com outro estudante."
           }
         }
       ]
@@ -407,7 +694,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const n = pm.response.json().notificacoes; if (n.length) pm.collectionVariables.set('notificacaoId', n[0]._id);"
+                  "if (pm.response.code === 200) { const itens = pm.response.json().notificacoes; if (itens.length) pm.collectionVariables.set('notificacaoId', itens[0]._id); }"
                 ],
                 "type": "text/javascript"
               }
@@ -487,6 +774,19 @@
           }
         }
       ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.collectionVariables.set('edicaoAtual', new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'America/Fortaleza' }).format(new Date()));",
+          "const data = new Date(Date.now() + 30 * 86400000);",
+          "pm.collectionVariables.set('prazoFuturo', data.toISOString().slice(0, 10));"
+        ]
+      }
     }
   ]
 }
