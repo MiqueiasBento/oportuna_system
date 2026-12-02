@@ -8,9 +8,9 @@ const UM_DIA_MS = 24 * 60 * 60 * 1000;
 
 /** RN-22: encerra as oportunidades abertas cujo prazo já terminou e avisa o publicador. */
 export async function encerrarVencidas(agora = new Date()): Promise<number> {
-  const vencidas = await Oportunidade.find({ status: 'ABERTA', prazo: { $lt: agora } }).select('_id');
+  const vencidas = Oportunidade.find({ status: 'ABERTA', prazo: { $lt: agora } }).select('_id').lean().cursor();
   let encerradas = 0;
-  for (const { _id } of vencidas) {
+  for await (const { _id } of vencidas) {
     // Atualização condicional: só quem efetivamente muda o status gera a notificação.
     const encerrada = await Oportunidade.findOneAndUpdate(
       { _id, status: 'ABERTA', prazo: { $lt: agora } },
@@ -32,9 +32,9 @@ export async function avisarPrazoProximo(agora = new Date()): Promise<number> {
   const filtro: QueryFilter<IOportunidade> = {
     status: 'ABERTA', prazo: { $gte: agora, $lte: limite }, avisoPrazoEnviado: { $ne: true },
   };
-  const proximas = await Oportunidade.find(filtro).select('_id');
+  const proximas = Oportunidade.find(filtro).select('_id').lean().cursor();
   let avisadas = 0;
-  for (const { _id } of proximas) {
+  for await (const { _id } of proximas) {
     const oportunidade = await Oportunidade.findOneAndUpdate(
       { _id, ...filtro }, { $set: { avisoPrazoEnviado: true } }, { returnDocument: 'after' },
     );

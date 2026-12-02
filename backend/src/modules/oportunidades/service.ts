@@ -44,7 +44,7 @@ function anoAtual() {
   }).format(new Date()));
 }
 
-async function preparar(dados: Entrada) {
+async function validarEPrepararOportunidade(dados: Entrada) {
   const programa = await Programa.findById(dados.programaId);
   if (!programa || !programa.ativo) throw new AppError(400, 'Programa indisponível');
 
@@ -117,7 +117,7 @@ export async function obterOportunidade(id: unknown) {
 
 export async function criarOportunidade(entrada: unknown, usuarioId: string) {
   const dados = validar(entradaSchema, entrada);
-  const complemento = await preparar(dados);
+  const complemento = await validarEPrepararOportunidade(dados);
   const publicador = await Usuario.findById(usuarioId);
   if (!publicador) throw new AppError(401, 'Usuário não encontrado');
   const orientador = dados.orientador ?? {
@@ -143,7 +143,7 @@ export async function editarOportunidade(id: unknown, usuarioId: string, entrada
   if (dados.vagasTotal < oportunidade.vagasPreenchidas) {
     throw new AppError(400, 'Vagas totais não podem ser menores que as preenchidas');
   }
-  const complemento = await preparar(dados);
+  const complemento = await validarEPrepararOportunidade(dados);
   const { programaId: _programaId, ...campos } = dados;
   const atualizacao = {
     ...campos, ...complemento, edicao: dados.edicao ?? oportunidade.edicao,

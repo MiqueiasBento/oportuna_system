@@ -12,6 +12,43 @@ type Referencias = { oportunidadeId?: mongoose.Types.ObjectId | string; candidat
 export type OportunidadeDoc = Pick<IOportunidade, 'titulo' | 'modalidade' | 'programa' | 'areaIds' | 'prazo'>
   & { _id: mongoose.Types.ObjectId };
 
+type DestinatarioNotificacao = Pick<IUsuario, 'email' | 'assinatura'> & { _id: mongoose.Types.ObjectId };
+type ConteudoNotificacao = {
+  tipo: TipoNotificacao;
+  mensagem: string;
+  assunto: string;
+  oportunidadeId: mongoose.Types.ObjectId;
+};
+type EstrategiaCanal = {
+  enviar(estudantes: readonly DestinatarioNotificacao[], conteudo: ConteudoNotificacao): Promise<number>;
+};
+
+const canaisNotificacao: Record<'sistema' | 'email', EstrategiaCanal> = {
+  sistema: {
+    async enviar(estudantes, conteudo) {
+      const destinatarios = estudantes.filter((estudante) => estudante.assinatura?.avisoSistema);
+      if (destinatarios.length) {
+        await Notificacao.insertMany(destinatarios.map((estudante) => ({
+          usuarioId: estudante._id,
+          tipo: conteudo.tipo,
+          mensagem: conteudo.mensagem,
+          oportunidadeId: conteudo.oportunidadeId,
+        })));
+      }
+      return destinatarios.length;
+    },
+  },
+  email: {
+    async enviar(estudantes, conteudo) {
+      const destinatarios = estudantes.filter((estudante) => estudante.assinatura?.avisoEmail);
+      // E-mails não bloqueiam a resposta; enviarEmail nunca lança (RN-27).
+      void Promise.allSettled(destinatarios.map((estudante) =>
+        enviarEmail({ para: estudante.email, assunto: conteudo.assunto, texto: conteudo.mensagem })));
+      return destinatarios.length;
+    },
+  },
+};
+
 /** Aviso dentro do sistema em melhor esforço: uma falha é registrada e não interrompe o fluxo. */
 export async function notificar(usuarioId: mongoose.Types.ObjectId | string, tipo: TipoNotificacao,
   mensagem: string, referencias: Referencias = {}) {
@@ -43,17 +80,10 @@ export async function avisarCompativeis(oportunidade: OportunidadeDoc, tipo: Tip
     ...(excluirIds.length ? { _id: { $nin: excluirIds } } : {}),
   }).select('email assinatura');
 
-  const noSistema = estudantes.filter((estudante) => estudante.assinatura?.avisoSistema);
-  if (noSistema.length) {
-    await Notificacao.insertMany(noSistema.map((estudante) => ({
-      usuarioId: estudante._id, tipo, mensagem, oportunidadeId: oportunidade._id,
-    })));
-  }
-
-  const porEmail = estudantes.filter((estudante) => estudante.assinatura?.avisoEmail);
-  // E-mails não bloqueiam a resposta; enviarEmail nunca lança (RN-27).
-  void Promise.allSettled(porEmail.map((estudante) => enviarEmail({ para: estudante.email, assunto, texto: mensagem })));
-  return { sistema: noSistema.length, email: porEmail.length };
+  const conteudo = { tipo, mensagem, assunto, oportunidadeId: oportunidade._id };
+  const sistema = await canaisNotificacao.sistema.enviar(estudantes, conteudo);
+  const email = await canaisNotificacao.email.enviar(estudantes, conteudo);
+  return { sistema, email };
 }
 
 export async function notificarNovaOportunidade(oportunidade: HydratedDocument<IOportunidade> | OportunidadeDoc) {
